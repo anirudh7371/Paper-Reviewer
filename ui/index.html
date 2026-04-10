@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Paper Reviewer</title>
+  <style>
+    :root {
+      --bg: #f5f2e8;
+      --panel: #fffdf7;
+      --ink: #1f2a2e;
+      --muted: #5f6a6f;
+      --accent: #0b6e4f;
+      --accent-2: #d97706;
+      --border: #d8d1bf;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(20, 32, 30, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #efe6cd 0, transparent 45%),
+        radial-gradient(circle at 90% 20%, #dce9e2 0, transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #fdf9ed, #f5fffb);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+      letter-spacing: 0.3px;
+    }
+
+    h3 { margin: 0 0 10px; }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 900px) {
+      .card.half { grid-column: span 6; }
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, textarea, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input, textarea, select {
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .2s ease;
+    }
+
+    button:hover { opacity: 0.94; }
+    button:active { transform: translateY(1px); }
+
+    .btn-alt { background: var(--accent-2); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f7f7f7;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      padding: 10px;
+      white-space: pre-wrap;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #edf7f3;
+      color: #145d47;
+      font-size: 0.85rem;
+      border: 1px solid #cde8de;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Research Paper Reviewer</h1>
+      <p class="sub">Upload PDFs, run semantic search, ask questions, and generate summaries/reviews from your FastAPI backend.</p>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">Backend: http://localhost:8000</span>
+        <button class="btn-alt" onclick="checkHealth()">Check Health</button>
+      </div>
+      <div id="health" class="muted" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="grid">
+      <article class="card half">
+        <h3>1) Upload PDF</h3>
+        <input type="file" id="pdfFile" accept=".pdf" />
+        <div class="row" style="margin-top:10px;">
+          <button onclick="uploadPdf()">Upload</button>
+        </div>
+        <div id="uploadOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+
+      <article class="card half">
+        <h3>2) List Papers</h3>
+        <div class="row">
+          <button onclick="listPapers()">Refresh Papers</button>
+        </div>
+        <div id="papersOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+
+      <article class="card half">
+        <h3>3) Semantic Search</h3>
+        <textarea id="searchQuery" placeholder="e.g. transformer architecture limitations"></textarea>
+        <input id="searchPaperIds" placeholder="Optional paper IDs (comma separated)" />
+        <div class="row" style="margin-top:10px;">
+          <button onclick="searchPapers()">Search</button>
+        </div>
+        <div id="searchOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+
+      <article class="card half">
+        <h3>4) Ask Question (Q&A)</h3>
+        <textarea id="qaQuestion" placeholder="What are the key findings?"></textarea>
+        <input id="qaPaperIds" placeholder="Optional paper IDs (comma separated)" />
+        <div class="row" style="margin-top:10px;">
+          <button onclick="askQuestion()">Ask</button>
+        </div>
+        <div id="qaOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+
+      <article class="card half">
+        <h3>5) Summarize Paper</h3>
+        <input id="summaryPaperId" placeholder="paper_id" />
+        <select id="summaryType">
+          <option value="full">full</option>
+          <option value="abstract">abstract</option>
+        </select>
+        <div class="row" style="margin-top:10px;">
+          <button onclick="summarizePaper()">Generate Summary</button>
+        </div>
+        <div id="summaryOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+
+      <article class="card half">
+        <h3>6) Generate Review</h3>
+        <input id="reviewPaperId" placeholder="paper_id" />
+        <div class="row" style="margin-top:10px;">
+          <button onclick="generateReview()">Generate Review</button>
+        </div>
+        <div id="reviewOut" class="mono" style="margin-top:10px;"></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const API = "http://localhost:8000";
+
+    function idsFromInput(v) {
+      const arr = v.split(",").map(s => s.trim()).filter(Boolean);
+      return arr.length ? arr : null;
+    }
+
+    async function http(path, opts = {}) {
+      const res = await fetch(API + path, opts);
+      const txt = await res.text();
+      let data;
+      try {
+        data = JSON.parse(txt);
+      } catch {
+        data = txt;
+      }
+      if (!res.ok) {
+        throw new Error(typeof data === "string" ? data : JSON.stringify(data, null, 2));
+      }
+      return data;
+    }
+
+    function out(id, data) {
+      document.getElementById(id).textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function checkHealth() {
+      const el = document.getElementById("health");
+      el.textContent = "Checking...";
+      try {
+        const data = await http("/health");
+        el.textContent = "Healthy: " + JSON.stringify(data);
+      } catch (e) {
+        el.textContent = "Health check failed: " + e.message;
+      }
+    }
+
+    async function uploadPdf() {
+      const file = document.getElementById("pdfFile").files[0];
+      if (!file) {
+        out("uploadOut", "Select a PDF first.");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const data = await http("/papers", { method: "POST", body: fd });
+        out("uploadOut", data);
+      } catch (e) {
+        out("uploadOut", "Upload failed:\n" + e.message);
+      }
+    }
+
+    async function listPapers() {
+      try {
+        const data = await http("/papers");
+        out("papersOut", data);
+      } catch (e) {
+        out("papersOut", "List failed:\n" + e.message);
+      }
+    }
+
+    async function searchPapers() {
+      try {
+        const body = {
+          query: document.getElementById("searchQuery").value,
+          paper_ids: idsFromInput(document.getElementById("searchPaperIds").value),
+          top_k: 5
+        };
+        const data = await http("/papers/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        out("searchOut", data);
+      } catch (e) {
+        out("searchOut", "Search failed:\n" + e.message);
+      }
+    }
+
+    async function askQuestion() {
+      try {
+        const body = {
+          question: document.getElementById("qaQuestion").value,
+          paper_ids: idsFromInput(document.getElementById("qaPaperIds").value)
+        };
+        const data = await http("/papers/qa", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        out("qaOut", data);
+      } catch (e) {
+        out("qaOut", "Q&A failed:\n" + e.message);
+      }
+    }
+
+    async function summarizePaper() {
+      try {
+        const id = document.getElementById("summaryPaperId").value.trim();
+        const summaryType = document.getElementById("summaryType").value;
+        const data = await http("/papers/" + encodeURIComponent(id) + "/summary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ summary_type: summaryType })
+        });
+        out("summaryOut", data);
+      } catch (e) {
+        out("summaryOut", "Summary failed:\n" + e.message);
+      }
+    }
+
+    async function generateReview() {
+      try {
+        const id = document.getElementById("reviewPaperId").value.trim();
+        const data = await http("/papers/" + encodeURIComponent(id) + "/review", { method: "POST" });
+        out("reviewOut", data);
+      } catch (e) {
+        out("reviewOut", "Review failed:\n" + e.message);
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
